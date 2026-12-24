@@ -36,4 +36,12 @@ fn main() {
     let y = "y is now a string";
 
     println!("The value of y is {}", y);
+
+    // ❌: not compling: parse() can return multiple types, so we need a type annotation to tell the compiler what we expect
+    // let guess = "42".parse().expect("Not a number!");
+
+    // ✅
+    let guess: u32 = "42".parse().expect("Not a number!");
+
+    println!("The value of guess is {}", guess);
 }
