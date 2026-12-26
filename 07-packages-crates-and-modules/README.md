@@ -1,4 +1,4 @@
-Chapter 7. Packages, Crates and Modules
+# Chapter 7. Packages, Crates and Modules
 
 ## Crate 
 

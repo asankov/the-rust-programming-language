@@ -1,4 +1,4 @@
-Chapter 4. Understanding Ownership
+# Chapter 4. Understanding Ownership
 
 Rust has the concept of ownership which allows it to manage memory efficiently without needing a Garbage Collector
 or developers manually allocating and freeing memory.

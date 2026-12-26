@@ -1,4 +1,4 @@
-Chapter 6. Enums and Pattern Matching
+# Chapter 6. Enums and Pattern Matching
 
 Enums in Rust can have values attached to them in different ways, e.g.
 
