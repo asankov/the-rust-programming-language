@@ -180,15 +180,13 @@ There are a few rules the compiler checks that allow us to write fewer lifetimes
 
   This rule means that we rarely need to add lifetime annotations to methods.
 
-
-
 This function that we wrote a while back:
 
 ```rust
 fn longest(x: &str, y: &str) -> &str
 ```
 
-is not covered by any of the rules, which is why we needed to explicitly add lifetimes to make the code compile.
+is not covered by any of these rules, which is why we needed to explicitly add lifetimes to make the code compile.
 
 ### The static lifetime
 
