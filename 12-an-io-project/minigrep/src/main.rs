@@ -1,11 +1,9 @@
 use std::{env, error::Error, fs, process};
 
-use minigrep::{search, search_case_insensitive};
+use minigrep::{SearchOptions, search};
 
 fn main() {
-    let args: Vec<String> = env::args().collect();
-
-    let config = Config::build(&args).unwrap_or_else(|err| {
+    let config = Config::build(env::args()).unwrap_or_else(|err| {
         eprintln!("Error parsing arguments: {}", err);
         process::exit(1);
     });
@@ -21,11 +19,11 @@ fn main() {
 fn run(config: Config) -> Result<(), Box<dyn Error>> {
     let contents = fs::read_to_string(config.filepath)?;
 
-    let results = if config.ignore_case {
-        search_case_insensitive(&config.query, &contents)
-    } else {
-        search(&config.query, &contents)
+    let search_options = SearchOptions {
+        ignore_case: config.ignore_case,
     };
+
+    let results = search(&config.query, &contents, &search_options);
 
     for line in results {
         println!("{}", line);
@@ -41,17 +39,24 @@ pub struct Config {
 }
 
 impl Config {
-    fn build(args: &[String]) -> Result<Config, &'static str> {
-        if args.len() < 3 {
-            return Err("not enough arguments");
-        }
+    fn build(mut args: impl Iterator<Item = String>) -> Result<Config, &'static str> {
+        args.next();
 
-        // clone is runtime-expensive operations since it copied the value
-        let query = args[1].clone();
-        let filepath = args[2].clone();
+        let query = match args.next() {
+            Some(arg) => arg,
+            None => return Err("query string not provided"),
+        };
+        let filepath = match args.next() {
+            Some(arg) => arg,
+            None => return Err("filepath not provided"),
+        };
 
         let ignore_case = env::var("IGNORE_CASE").is_ok();
 
-        Ok(Config { query, filepath, ignore_case })
+        Ok(Config {
+            query,
+            filepath,
+            ignore_case,
+        })
     }
 }

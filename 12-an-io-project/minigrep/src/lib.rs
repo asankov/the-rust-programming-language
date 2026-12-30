@@ -1,26 +1,25 @@
-pub fn search<'a>(query: &str, contents: &'a str) -> Vec<&'a str> {
-    let mut results = Vec::new();
-
-    for line in contents.lines() {
-        if line.contains(query) {
-            results.push(line);
-        }
-    }
-
-    results
+pub struct SearchOptions {
+    pub ignore_case: bool,
 }
 
-pub fn search_case_insensitive<'a>(query: &str, contents: &'a str) -> Vec<&'a str> {
-    let query = query.to_lowercase();
-    let mut results = Vec::new();
+pub fn search<'a>(
+    query: &str,
+    contents: &'a str,
+    options: &SearchOptions,
+) -> impl Iterator<Item = &'a str> {
+    let query = if options.ignore_case {
+        query.to_lowercase()
+    } else {
+        query.to_string()
+    };
 
-    for line in contents.lines() {
-        if line.to_lowercase().contains(&query) {
-            results.push(line);
+    contents.lines().filter(move |line| {
+        if options.ignore_case {
+            line.to_lowercase().contains(&query)
+        } else {
+            line.contains(&query)
         }
-    }
-
-    results
+    })
 }
 
 #[cfg(test)]
@@ -36,7 +35,8 @@ safe, fast, productive.
 Pick three.
 Duct tape.";
 
-        assert_eq!(vec!["safe, fast, productive."], search(query, contents));
+        let results: Vec<&str> = search(query, contents, &SearchOptions { ignore_case: false }).collect();
+        assert_eq!(vec!["safe, fast, productive."], results);
     }
 
     #[test]
@@ -48,6 +48,8 @@ safe, fast, productive.
 Pick three.
 Trust me.";
 
-        assert_eq!(vec!["Rust:", "Trust me."], search_case_insensitive(query, contents));
+        let results: Vec<&str> = search(query, contents, &SearchOptions { ignore_case: true }).collect();
+
+        assert_eq!(vec!["Rust:", "Trust me."], results);
     }
 }
